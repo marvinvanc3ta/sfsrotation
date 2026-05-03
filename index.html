@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rotação de Divulgação</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSJ3aGl0ZSIvPgogIDx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkb21pbmFudC1iYXNlbGluZT0iY2VudHJhbCIgdGV4dC1hbmNob3I9Im1pZGRsZSIKICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZvbnQtc2l6ZT0iMjIiIGZpbGw9ImJsYWNrIj5TRlM8L3RleHQ+Cjwvc3ZnPg==" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #141414; --surface: #1e1e1e; --surface2: #252525;
+    --border: #333; --border2: #3e3e3e;
+    --text: #e8e8e8; --text2: #999; --text3: #666;
+    --green: #4ade80; --amber: #f59e0b; --red: #f87171;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; min-height: 100vh; padding: 32px 24px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+  .header-left h1 { font-size: 22px; font-weight: 600; letter-spacing: -.3px; }
+  .live-dot { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 12px; color: var(--text2); }
+  .live-dot::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--green); display:inline-block; box-shadow:0 0 6px var(--green); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .sync-status { font-size: 11px; padding: 4px 10px; border-radius: 5px; border: 1px solid var(--border); color: var(--text3); align-self: flex-start; margin-top: 4px; }
+  .sync-status.saving { color: var(--amber); border-color: rgba(245,158,11,.3); }
+  .sync-status.saved  { color: var(--green); border-color: rgba(74,222,128,.3); }
+  .section-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  .creator-section { margin-bottom: 24px; }
+  .creators-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .creator-chip { display: flex; align-items: center; gap: 7px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; transition: border-color .15s; }
+  .creator-chip:focus-within { border-color: var(--border2); }
+  .c-avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+  .c-input { background: transparent; border: none; outline: none; color: var(--text); font-size: 13px; font-family: 'Inter', sans-serif; width: 110px; }
+  .c-rm { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 12px; padding: 0 2px; transition: color .15s; }
+  .c-rm:hover { color: var(--red); }
+  .btn-add-creator { background: transparent; border: 1px dashed var(--border2); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--text3); cursor: pointer; transition: all .15s; font-family: 'Inter', sans-serif; margin-top: 8px; display: inline-block; }
+  .btn-add-creator:hover { border-color: var(--text3); color: var(--text2); }
+  .controls-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 28px; }
+  .ctrl { display: flex; flex-direction: column; gap: 5px; }
+  .ctrl label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+  .ctrl input[type=date], .ctrl input[type=number] { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: 'Inter', sans-serif; outline: none; }
+  .ctrl input[type=number] { width: 75px; }
+  .btn-gen { background: var(--surface); border: 1px solid var(--border2); color: var(--text); border-radius: 8px; padding: 7px 16px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; transition: all .15s; }
+  .btn-gen:hover { background: var(--surface2); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 28px; }
+  .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .metric-label { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+  .metric-value { font-size: 26px; font-weight: 600; line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .tab-row { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab-btn { background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text3); padding: 9px 18px; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: 'Inter', sans-serif; transition: all .15s; }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; padding: 10px 12px; text-align: left; white-space: nowrap; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface2); }
+  .today-row td { background: rgba(255,255,255,.03); }
+  .today-row .date-cell { color: var(--text); font-weight: 500; }
+  .date-cell { font-size: 12px; color: var(--text2); white-space: nowrap; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 5px; white-space: nowrap; }
+  .sub-note { font-size: 10px; color: var(--text3); margin-top: 3px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .warn { font-size: 13px; color: var(--text3); padding: 20px 0; }
+
+  .notes-section { margin-bottom: 24px; }
+  .notes-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .notes-title { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; }
+  .notes-saved { font-size: 11px; color: var(--green); opacity: 0; transition: opacity .4s; }
+  .notes-saved.show { opacity: 1; }
+  .notes-textarea {
+    width: 100%; min-height: 110px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 13px; font-family: 'Inter', sans-serif;
+    padding: 12px 14px; resize: vertical; outline: none; line-height: 1.6;
+    transition: border-color .15s;
+  }
+  .notes-textarea:focus { border-color: var(--border2); }
+  .notes-textarea::placeholder { color: var(--text3); }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Rotação de Divulgação</h1>
+    <div class="live-dot">Sincronizado em tempo real</div>
+  </div>
+  <span class="sync-status" id="syncStatus">conectando...</span>
+</div>
+
+<div class="creator-section">
+  <div class="section-label">Criadoras</div>
+  <div class="creators-row" id="creatorsRow"></div>
+  <button class="btn-add-creator" onclick="addCreator()">+ adicionar criadora</button>
+</div>
+
+<div class="controls-row">
+  <div class="ctrl">
+    <label>Data inicial</label>
+    <input type="date" id="startDate" onchange="saveConfig()" />
+  </div>
+  <div class="ctrl">
+    <label>Dias a exibir</label>
+    <input type="number" id="numDays" value="30" min="7" max="90" onchange="saveConfig()" />
+  </div>
+  <button class="btn-gen" onclick="generateBoth()">Gerar tabelas</button>
+</div>
+
+<div class="metrics" id="metrics"></div>
+
+<div class="tab-row">
+  <button class="tab-btn active" onclick="switchTab('stories',this)">Stories (diário)</button>
+  <button class="tab-btn" onclick="switchTab('mass',this)">Mensagens em massa (seg / qua / sex / sáb)</button>
+</div>
+
+<div class="panel active" id="panel-stories">
+  <div class="notes-section">
+    <div class="notes-header">
+      <span class="notes-title">📝 Textos prontos — Stories</span>
+      <span class="notes-saved" id="notesSavedStories">● salvo</span>
+    </div>
+    <textarea class="notes-textarea" id="notesStories" oninput="onNotesStoriesInput(this.value)" placeholder="Cole aqui os textos prontos para divulgação nos stories..."></textarea>
+  </div>
+  <div class="legend" id="legendStories"></div>
+  <div class="table-wrap" id="tableStories"><p class="warn">Carregando...</p></div>
+</div>
+<div class="panel" id="panel-mass">
+  <div class="notes-section">
+    <div class="notes-header">
+      <span class="notes-title">📝 Textos prontos — Mensagens em massa</span>
+      <span class="notes-saved" id="notesSavedMass">● salvo</span>
+    </div>
+    <textarea class="notes-textarea" id="notesMass" oninput="onNotesMassInput(this.value)" placeholder="Cole aqui os textos prontos para as mensagens em massa..."></textarea>
+  </div>
+  <div class="legend" id="legendMass"></div>
+  <div class="table-wrap" id="tableMass"><p class="warn">Carregando...</p></div>
+</div>
+
+<script type="module">
+import { initializeApp }                        from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set }       from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyArunRw0JxR32sXVIfx5pyKcRo6Cz6y9sk",
+  authDomain:        "sfs-rotation.firebaseapp.com",
+  databaseURL:       "https://sfs-rotation-default-rtdb.firebaseio.com",
+  projectId:         "sfs-rotation",
+  storageBucket:     "sfs-rotation.firebasestorage.app",
+  messagingSenderId: "925529856282",
+  appId:             "1:925529856282:web:95d0169344dec918d234a3"
+};
+
+const db         = getDatabase(initializeApp(firebaseConfig));
+const rotacaoRef = ref(db, 'rotacao');
+
+const notesStoriesRef = ref(db, 'notes/stories');
+const notesMassRef    = ref(db, 'notes/mass');
+
+
+const PALETTES = [
+  {color:'#60a5fa',bg:'rgba(96,165,250,.15)',dot:'#60a5fa'},
+  {color:'#4ade80',bg:'rgba(74,222,128,.15)',dot:'#4ade80'},
+  {color:'#f59e0b',bg:'rgba(245,158,11,.15)',dot:'#f59e0b'},
+  {color:'#f472b6',bg:'rgba(244,114,182,.15)',dot:'#f472b6'},
+  {color:'#a78bfa',bg:'rgba(167,139,250,.15)',dot:'#a78bfa'},
+  {color:'#2dd4bf',bg:'rgba(45,212,191,.15)',dot:'#2dd4bf'},
+  {color:'#fb923c',bg:'rgba(251,146,60,.15)',dot:'#fb923c'},
+  {color:'#f87171',bg:'rgba(248,113,113,.15)',dot:'#f87171'},
+];
+const MASS_DAYS = [1,3,5,6];
+let creators = ['Criadora A','Criadora B','Criadora C','Criadora D'];
+let saveTimer = null;
+let isRemoteUpdate = false;
+
+const pal      = i => PALETTES[i % PALETTES.length];
+const initials = n => n.trim().split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';
+
+function setSyncStatus(state, text){
+  const el = document.getElementById('syncStatus');
+  el.className = 'sync-status ' + state;
+  el.textContent = text;
+}
+
+// ── Firebase: escuta mudanças em tempo real ───────────────────
+onValue(rotacaoRef, snap => {
+  const data = snap.val();
+  if(data){
+    isRemoteUpdate = true;
+    if(data.creators) creators = data.creators;
+    if(data.startDate) document.getElementById('startDate').value = data.startDate;
+    if(data.numDays)   document.getElementById('numDays').value   = data.numDays;
+    isRemoteUpdate = false;
+  }
+  renderCreators();
+  generateBoth();
+  setSyncStatus('saved','● sincronizado');
+}, () => setSyncStatus('saving','✕ erro de conexão'));
+
+// ── Salva no Firebase com debounce ────────────────────────────
+function saveToFirebase(){
+  setSyncStatus('saving','⟳ salvando...');
+  set(rotacaoRef, {
+    creators,
+    startDate: document.getElementById('startDate').value,
+    numDays:   document.getElementById('numDays').value,
+  })
+  .then(()  => setSyncStatus('saved','● sincronizado'))
+  .catch(()  => setSyncStatus('saving','✕ erro ao salvar'));
+}
+
+function scheduleSave(){
+  if(isRemoteUpdate) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveToFirebase, 800);
+}
+
+// ── Globals usados no HTML inline ────────────────────────────
+window.saveConfig   = scheduleSave;
+window.switchTab    = (id, btn) => {
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-'+id).classList.add('active');
+};
+window.addCreator   = () => { creators.push('Criadora '+(creators.length+1)); renderCreators(); scheduleSave(); };
+window.removeCreator= i  => { creators.splice(i,1); renderCreators(); generateBoth(); scheduleSave(); };
+window.commitName   = (i,val) => {
+  creators[i] = val.trim() || creators[i];
+  const av = document.getElementById('av'+i);
+  if(av){ const p=pal(i); av.style.background=p.bg; av.style.color=p.color; av.textContent=initials(creators[i]); }
+  scheduleSave();
+};
+
+// ── Render criadoras ──────────────────────────────────────────
+function renderCreators(){
+  document.getElementById('creatorsRow').innerHTML = creators.map((name,i) => {
+    const p = pal(i);
+    return `<div class="creator-chip">
+      <div class="c-avatar" id="av${i}" style="background:${p.bg};color:${p.color};">${initials(name)}</div>
+      <input class="c-input" value="${name}"
+        onblur="commitName(${i},this.value)"
+        onkeydown="if(event.key==='Enter')this.blur();" />
+      ${creators.length>2?`<button class="c-rm" onmousedown="event.preventDefault();removeCreator(${i})">✕</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function badgeHtml(idx){
+  const p = pal(idx);
+  return `<span class="badge" style="background:${p.bg};color:${p.color};">${creators[idx]||'?'}</span>`;
+}
+
+function pairsForDay(day, n){
+  const res = [];
+  for(let f=0;f<n;f++){
+    const pool = Array.from({length:n},(_,x)=>x).filter(x=>x!==f);
+    res.push([f, pool[(day+f)%pool.length]]);
+  }
+  return res;
+}
+
+window.generateBoth = function(){
+  const n = creators.length;
+  if(n<2){ ['tableStories','tableMass'].forEach(id=>document.getElementById(id).innerHTML='<p class="warn">Adicione ao menos 2 criadoras.</p>'); return; }
+
+  const startVal = document.getElementById('startDate').value;
+  const numDays  = parseInt(document.getElementById('numDays').value)||30;
+  let start = startVal ? new Date(startVal+'T00:00:00') : new Date();
+  start.setHours(0,0,0,0);
+  const today  = new Date(); today.setHours(0,0,0,0);
+  const wdays  = ['dom','seg','ter','qua','qui','sex','sáb'];
+  const months = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+  // Legends
+  ['legendStories','legendMass'].forEach(id => {
+    document.getElementById(id).innerHTML = creators.map((name,i)=>{
+      const p=pal(i);
+      return `<div class="legend-item"><div class="legend-dot" style="background:${p.dot};"></div>${name||'?'}</div>`;
+    }).join('');
+  });
+
+  // ── Stories ──
+  let sh = '<tr><th>Data</th>'+creators.map((name,i)=>`<th style="color:${pal(i).color};">${name} posta</th>`).join('')+'</tr>';
+  let sr = '';
+  for(let d=0;d<numDays;d++){
+    const cur = new Date(start); cur.setDate(cur.getDate()+d);
+    const isToday = cur.getTime()===today.getTime();
+    const label = wdays[cur.getDay()]+' '+cur.getDate()+' '+months[cur.getMonth()];
+    const pairs = pairsForDay(d,n);
+    let cells = `<td class="date-cell">${label}</td>`;
+    for(let i=0;i<n;i++){
+      const pair = pairs.find(p=>p[0]===i);
+      cells += pair ? `<td>${badgeHtml(pair[1])}</td>` : `<td><span style="color:var(--text3)">—</span></td>`;
+    }
+    sr += `<tr class="${isToday?'today-row':''}">${cells}</tr>`;
+  }
+  document.getElementById('tableStories').innerHTML = `<table><thead>${sh}</thead><tbody>${sr}</tbody></table>`;
+
+  // ── Mass message ──
+  let mh = '<tr><th>Data</th>'+creators.map((name,i)=>`<th style="color:${pal(i).color};">${name} posta</th>`).join('')+'</tr>';
+  let mr = ''; let massIdx=0, massCount=0;
+  for(let d=0;d<numDays;d++){
+    const cur = new Date(start); cur.setDate(cur.getDate()+d);
+    if(!MASS_DAYS.includes(cur.getDay())) continue;
+    const isToday = cur.getTime()===today.getTime();
+    const label   = wdays[cur.getDay()]+' '+cur.getDate()+' '+months[cur.getMonth()];
+    const featIdx = massIdx%n, nextIdx=(massIdx+1)%n;
+    let cells = `<td class="date-cell">${label}</td>`;
+    for(let i=0;i<n;i++){
+      cells += i===featIdx
+        ? `<td><div>${badgeHtml(nextIdx)}<div class="sub-note">ela é a divulgada — posta a próxima</div></div></td>`
+        : `<td>${badgeHtml(featIdx)}</td>`;
+    }
+    mr += `<tr class="${isToday?'today-row':''}">${cells}</tr>`;
+    massIdx++; massCount++;
+  }
+  document.getElementById('tableMass').innerHTML = `<table><thead>${mh}</thead><tbody>${mr}</tbody></table>`;
+
+  // ── Métricas ──
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">Criadoras</div><div class="metric-value">${n}</div><div class="metric-sub">na rotação</div></div>
+    <div class="metric-card"><div class="metric-label">Dias de stories</div><div class="metric-value">${numDays}</div><div class="metric-sub">posts no período</div></div>
+    <div class="metric-card"><div class="metric-label">Disparos em massa</div><div class="metric-value">${massCount}</div><div class="metric-sub">seg / qua / sex / sáb</div></div>
+    <div class="metric-card"><div class="metric-label">Total de ações</div><div class="metric-value" style="color:var(--green);">${numDays*n+massCount*n}</div><div class="metric-sub">posts combinados</div></div>`;
+};
+
+
+// ── Notas: escuta Firebase ────────────────────────────────────
+onValue(notesStoriesRef, snap => {
+  const el = document.getElementById('notesStories');
+  if(el && snap.val() !== null && document.activeElement !== el)
+    el.value = snap.val();
+});
+onValue(notesMassRef, snap => {
+  const el = document.getElementById('notesMass');
+  if(el && snap.val() !== null && document.activeElement !== el)
+    el.value = snap.val();
+});
+
+// ── Notas: salva no Firebase com debounce ─────────────────────
+function saveNote(refNode, value, savedElId){
+  set(refNode, value).then(() => {
+    const el = document.getElementById(savedElId);
+    if(el){ el.classList.add('show'); setTimeout(()=>el.classList.remove('show'), 2000); }
+  });
+}
+
+let notesStoriesTimer = null;
+let notesMassTimer    = null;
+
+window.onNotesStoriesInput = function(val){
+  clearTimeout(notesStoriesTimer);
+  notesStoriesTimer = setTimeout(() => saveNote(notesStoriesRef, val, 'notesSavedStories'), 800);
+};
+window.onNotesMassInput = function(val){
+  clearTimeout(notesMassTimer);
+  notesMassTimer = setTimeout(() => saveNote(notesMassRef, val, 'notesSavedMass'), 800);
+};
+
+// Init
+document.getElementById('startDate').value = new Date().toISOString().slice(0,10);
+setSyncStatus('saving','⟳ conectando...');
+</script>
+</body>
+</html>
